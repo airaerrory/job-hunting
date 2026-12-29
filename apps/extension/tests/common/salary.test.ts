@@ -21,6 +21,10 @@ test('薪资缺失和只提供一端', () => {
     formatSalary({ salaryMin: 10000, salaryMax: null, salaryTotalMonth: null })
       .monthly,
   ).toBe('10,000 起 元');
+  expect(formatSalary({ salaryMin: 10000, salaryMax: null, salaryTotalMonth: null }).annual)
+    .toBe('约 12 万元/年起（按 12 薪估算）');
+  expect(formatSalary({ salaryMin: null, salaryMax: 20000, salaryTotalMonth: 13 }).annual)
+    .toBe('最高 26 万元/年（13 薪）');
 });
 
 test('香港与内地职位显示不同币种', () => {
