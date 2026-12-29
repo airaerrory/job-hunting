@@ -1,3 +1,4 @@
+import { getJobCoordinates } from './jobMapBounds';
 import { formatSalary } from './salary';
 import { formatExperience } from './experience';
 import { getJobDateKind, getUnknownJobDateLabel } from './jobDate';
@@ -104,7 +105,7 @@ const JobItemCard: React.FC<JobItemCardProps> = (props) => {
   const { name: companyName, companyTagList, url: companyUrl } = company;
   const experience = formatExperience(demandYear);
   const { onLocate, validJobId, getAllTagFunction, onJobTagSave, validCompanyName, onCompanyTagSave } = props;
-  const canLocate = onLocate && longitude != null && latitude != null;
+  const canLocate = onLocate && getJobCoordinates({ longitude, latitude }) != null;
 
   const [isJobTagEditModalOpen, setIsJobTagEditModalOpen] = useState(false);
   const [editJobTagData, setEditJobTagData] = useState<JobTagEditData>();
