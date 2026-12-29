@@ -4,7 +4,7 @@ import { JobTagBO } from '@/common/data/bo/jobTagBO';
 import { CompanyTagBO } from '@/common/data/bo/companyTagBO';
 import { SearchFaviousJobBO } from '@/common/data/bo/searchFaviousJobBO';
 import { JobSnapshot } from '@/common/data/domain/jobSnapshot';
-import { genIdByCompanyName } from '@/common/data/domain/company';
+import { getCommentsForCompany, getValidCompanyId } from '@/common/data/domain/company';
 import { AnalysisConfigDTO } from '@/common/data/dto/analysisConfigDTO';
 import { toLine, genIdFromText } from '@/common/utils';
 import JobSnapshotHistory from '@/entrypoints/components/JobSnapshotHistory';
@@ -211,27 +211,32 @@ const FavoriteJobView: React.FC = () => {
         setLocateJobItem(null);
         setTotal(parseInt(searchResult.total));
         setData(jobs);
-        if (!jobs.length) {
-          setSnapshotItems([]);
-          setCompanyCommentItems([]);
-          return;
-        }
+        setSnapshotItems([]);
+        setCompanyCommentItems([]);
+        if (!jobs.length) return;
+
         if (jobSnapshotConfig.enable) {
-          try {
-            const result = await getSnapshotItemsByJobIds(
-              searchResult.items.map((item) => item.jobId)
-            );
-            if (cancelled) return;
-            setSnapshotItems(result);
-          } catch {
-            if (!cancelled) setSnapshotItems([]);
-          }
+          void getSnapshotItemsByJobIds(searchResult.items.map((item) => item.jobId))
+            .then((items) => {
+              if (!cancelled) setSnapshotItems(items);
+            })
+            .catch(() => {
+              if (!cancelled) setSnapshotItems([]);
+            });
         }
         try {
-          const companyCommentResult = await CompanyCommentApi.companyCommentSearch({
-            companyId: searchResult.items.map(item => genIdByCompanyName(item.jobCompanyName))
-          });
-          if (!cancelled) setCompanyCommentItems([...companyCommentResult.items]);
+          const companyIds = searchResult.items
+            .map((item) => getValidCompanyId(item.jobCompanyName))
+            .filter((id): id is string => id !== null);
+          if (companyIds.length) void CompanyCommentApi.companyCommentSearch({
+            companyId: companyIds,
+          })
+            .then((result) => {
+              if (!cancelled) setCompanyCommentItems([...result.items]);
+            })
+            .catch(() => {
+              if (!cancelled) setCompanyCommentItems([]);
+            });
         } catch {
           if (!cancelled) setCompanyCommentItems([]);
         }
@@ -470,11 +475,7 @@ const FavoriteJobView: React.FC = () => {
                           <CompanyCommentWidget
                             companyName={item?.company?.name}
                             companyCommentList={
-                              companyCommentItems
-                                ? companyCommentItems.filter(companyComment => {
-                                  return companyComment.companyId == genIdByCompanyName(item.company.name)
-                                })
-                                : []
+                              getCommentsForCompany(companyCommentItems, item.company?.name)
                             }></CompanyCommentWidget>
                         }
                         validJobId={async (value) => {

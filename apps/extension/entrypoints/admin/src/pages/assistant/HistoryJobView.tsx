@@ -3,14 +3,14 @@ import { CompanyTagBO } from '@/common/data/bo/companyTagBO';
 import { JobSnapshotSearchBO } from '@/common/data/bo/jobSnapshotSearchBO';
 import { JobTagBO } from '@/common/data/bo/jobTagBO';
 import { SearchJobBO } from '@/common/data/bo/searchJobBO';
-import { genIdByCompanyName } from '@/common/data/domain/company';
+import { getCommentsForCompany, getValidCompanyId } from '@/common/data/domain/company';
 import { CompanyComment } from '@/common/data/domain/companyComment';
 import { JobSnapshot } from '@/common/data/domain/jobSnapshot';
 import { AnalysisConfigDTO } from '@/common/data/dto/analysisConfigDTO';
 import { genIdFromText } from '@/common/utils';
 import CompanyCommentWidget from '@/entrypoints/components/CompanyCommentWidget';
 import JobSnapshotHistory from '@/entrypoints/components/JobSnapshotHistory';
-import { Empty, Flex, Pagination, Spin, Splitter } from 'antd';
+import { Alert, Button, Empty, Flex, Pagination, Spin, Splitter } from 'antd';
 import React from 'react';
 import { useShallow } from 'zustand/shallow';
 import BasicMap from '../../components/BasicMap';
@@ -38,6 +38,7 @@ const HistoryJobView: React.FC = () => {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [loading, setLoading] = React.useState<boolean>(false);
+  const [searchError, setSearchError] = useState(false);
 
   const [locateJobItem, setLocateJobItem] = useState(null);
 
@@ -81,34 +82,59 @@ const HistoryJobView: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
     setLoading(true);
+    setSearchError(false);
+    setSnapshotItems([]);
+    setCompanyCommentItems([]);
     const search = async () => {
       try {
         const searchResult = await JobApi.searchJob(getSearchParam());
+        if (cancelled) return;
         setTotal(parseInt(searchResult.total));
         setData(convertToJobDataList(searchResult.items));
+        if (!searchResult.items.length) return;
+
         if (jobSnapshotConfig.enable) {
-          const result = await getSnapshotItemsByJobIds(
-            searchResult.items.map((item) => item.jobId)
-          );
-          setSnapshotItems(result);
+          void getSnapshotItemsByJobIds(searchResult.items.map((item) => item.jobId))
+            .then((items) => {
+              if (!cancelled) setSnapshotItems(items);
+            })
+            .catch(() => {
+              if (!cancelled) setSnapshotItems([]);
+            });
         }
-        const companyCommentResult = await CompanyCommentApi.companyCommentSearch({
-          companyId: searchResult.items.map(item => genIdByCompanyName(item.jobCompanyName))
-        });
-        setCompanyCommentItems([...companyCommentResult.items]);
+        try {
+          const companyIds = searchResult.items
+            .map((item) => getValidCompanyId(item.jobCompanyName))
+            .filter((id): id is string => id !== null);
+          if (companyIds.length) void CompanyCommentApi.companyCommentSearch({
+            companyId: companyIds,
+          })
+            .then((result) => {
+              if (!cancelled) setCompanyCommentItems([...result.items]);
+            })
+            .catch(() => {
+              if (!cancelled) setCompanyCommentItems([]);
+            });
+        } catch {
+          if (!cancelled) setCompanyCommentItems([]);
+        }
+      } catch {
+        if (cancelled) return;
+        setSearchError(true);
+        setData([]);
+        setTotal(0);
+        setSnapshotItems([]);
+        setCompanyCommentItems([]);
+        setLocateJobItem(null);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
-    search();
-    return () => { };
-  }, [
-    //这里的值改变时，会执行上面return的匿名函数
-    page,
-    pageSize,
-    dataRefresh,
-  ]);
+    void search();
+    return () => { cancelled = true; };
+  }, [page, pageSize, dataRefresh, jobSnapshotConfig.enable]);
 
   const onCardClickHandle = (data: JobData) => {
     setJobModalData(data);
@@ -169,6 +195,14 @@ const HistoryJobView: React.FC = () => {
   return (
     <>
       <Flex vertical className={styles.main}>
+        {searchError && (
+          <Alert
+            type="error"
+            showIcon
+            message="历史职位查询失败"
+            action={<Button size="small" onClick={() => setDataRefresh((value) => !value)}>重试</Button>}
+          />
+        )}
         <Flex
           flex={1}
           vertical={false}
@@ -241,11 +275,7 @@ const HistoryJobView: React.FC = () => {
                           <CompanyCommentWidget
                             companyName={item?.company?.name}
                             companyCommentList={
-                              companyCommentItems
-                                ? companyCommentItems.filter(companyComment => {
-                                  return companyComment.companyId == genIdByCompanyName(item.company.name)
-                                })
-                                : []
+                              getCommentsForCompany(companyCommentItems, item.company?.name)
                             }></CompanyCommentWidget>
                         }
                         validJobId={async (value) => {
