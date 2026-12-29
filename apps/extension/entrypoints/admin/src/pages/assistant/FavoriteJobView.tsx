@@ -224,15 +224,19 @@ const FavoriteJobView: React.FC = () => {
               if (!cancelled) setSnapshotItems([]);
             });
         }
-        void CompanyCommentApi.companyCommentSearch({
-          companyId: searchResult.items.map((item) => genIdByCompanyName(item.jobCompanyName)),
-        })
-          .then((result) => {
-            if (!cancelled) setCompanyCommentItems([...result.items]);
+        try {
+          void CompanyCommentApi.companyCommentSearch({
+            companyId: searchResult.items.map((item) => genIdByCompanyName(item.jobCompanyName)),
           })
-          .catch(() => {
-            if (!cancelled) setCompanyCommentItems([]);
-          });
+            .then((result) => {
+              if (!cancelled) setCompanyCommentItems([...result.items]);
+            })
+            .catch(() => {
+              if (!cancelled) setCompanyCommentItems([]);
+            });
+        } catch {
+          if (!cancelled) setCompanyCommentItems([]);
+        }
       } catch {
         if (cancelled) return;
         setSearchError(true);
