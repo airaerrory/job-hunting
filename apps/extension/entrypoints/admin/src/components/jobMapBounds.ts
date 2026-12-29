@@ -8,7 +8,8 @@ export function getJobCoordinates(job: Coordinates): [number, number] | null {
     String(job.longitude).trim() === '' || String(job.latitude).trim() === '') return null;
   const longitude = Number(job.longitude);
   const latitude = Number(job.latitude);
-  return Number.isFinite(longitude) && Number.isFinite(latitude)
+  return Number.isFinite(longitude) && Math.abs(longitude) <= 180 &&
+    Number.isFinite(latitude) && Math.abs(latitude) <= 90
     ? [longitude, latitude]
     : null;
 }

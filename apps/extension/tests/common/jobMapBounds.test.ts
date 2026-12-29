@@ -31,3 +31,15 @@ test('仅将有效坐标纳入地图点位和覆盖率', () => {
   expect(getJobCoordinates({ longitude: '', latitude: '22.55' })).toBeNull();
   expect(getJobCoordinates({ longitude: 'unknown', latitude: 22.55 })).toBeNull();
 });
+
+test('超出经纬度范围的坐标不显示在地图或覆盖率中', () => {
+  expect(getJobCoordinates({ longitude: 181, latitude: 22.55 })).toBeNull();
+  expect(getJobCoordinates({ longitude: -181, latitude: 22.55 })).toBeNull();
+  expect(getJobCoordinates({ longitude: 114, latitude: '90.1' })).toBeNull();
+  expect(getJobCoordinates({ longitude: 114, latitude: -91 })).toBeNull();
+  expect(getJobCoordinates({ longitude: -180, latitude: 90 })).toEqual([-180, 90]);
+  expect(getJobMapBounds([
+    { longitude: 114.05, latitude: 22.55 },
+    { longitude: 999, latitude: 22.55 },
+  ])).toEqual([[114.05, 22.55], [114.05, 22.55]]);
+});
