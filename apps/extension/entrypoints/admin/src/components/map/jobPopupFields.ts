@@ -13,5 +13,8 @@ export function getJobPopupFields(job: JobData) {
     monthlySalary: salary.monthly,
     annualSalary: salary.annual,
     experience: formatExperience(job.demandYear),
+    degree: job.degree?.trim() || '未注明',
+    address: job.address?.trim() || job.location?.trim() || '地址未注明',
+    company: job.company?.name?.trim() || '公司未注明',
   };
 }

@@ -28,15 +28,13 @@ const JobPopup: React.FC<JobPopupProps> = ({ data, onClick }) => {
     name,
     desc,
     url,
-    degree,
     platform,
-    address,
     jobTagList,
     skillTagList,
     welfareTagList,
   } = data;
-  const { name: companyName, companyTagList } = data.company ?? {};
-  const { date, monthlySalary, annualSalary, experience } = getJobPopupFields(data);
+  const { companyTagList } = data.company ?? {};
+  const { date, monthlySalary, annualSalary, experience, degree, address, company } = getJobPopupFields(data);
 
   const genJobTag = (jobTagList) => {
     if (jobTagList) {
@@ -113,7 +111,7 @@ const JobPopup: React.FC<JobPopupProps> = ({ data, onClick }) => {
           </Flex>
           <Flex>
             <Text>公司名：</Text>
-            <Text ellipsis>{companyName}</Text>
+            <Text ellipsis>{company}</Text>
           </Flex>
           <Flex style={{ marginTop: "5px" }} wrap={true} gap={2}>
             {skillTagList != null && skillTagList.length > 0 ? (
