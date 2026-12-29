@@ -101,7 +101,8 @@ const JobItemCard: React.FC<JobItemCardProps> = (props) => {
     skillTagList,
     welfareTagList,
   } = props.data;
-  const { name: companyName, companyTagList, url: companyUrl } = company;
+  const { name: rawCompanyName, companyTagList, url: companyUrl } = company ?? {};
+  const companyName = typeof rawCompanyName === 'string' ? rawCompanyName.trim() : '';
   const experience = formatExperience(demandYear);
   const { onLocate, validJobId, getAllTagFunction, onJobTagSave, validCompanyName, onCompanyTagSave } = props;
   const canLocate = onLocate && longitude != null && latitude != null;
@@ -247,7 +248,9 @@ const JobItemCard: React.FC<JobItemCardProps> = (props) => {
           {genCompanyTag(companyTagList)}
         </Flex>
         <Flex className={styles.marginTop} justify='space-between'>
-          {companyUrl ? (
+          {!companyName ? (
+            <Text>公司未注明</Text>
+          ) : companyUrl ? (
             <Flex>
               <Link
                 onClick={(event) => {
