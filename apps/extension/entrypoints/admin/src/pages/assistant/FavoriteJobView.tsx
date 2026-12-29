@@ -4,7 +4,7 @@ import { JobTagBO } from '@/common/data/bo/jobTagBO';
 import { CompanyTagBO } from '@/common/data/bo/companyTagBO';
 import { SearchFaviousJobBO } from '@/common/data/bo/searchFaviousJobBO';
 import { JobSnapshot } from '@/common/data/domain/jobSnapshot';
-import { genIdByCompanyName } from '@/common/data/domain/company';
+import { getCommentsForCompany, getValidCompanyId } from '@/common/data/domain/company';
 import { AnalysisConfigDTO } from '@/common/data/dto/analysisConfigDTO';
 import { toLine, genIdFromText } from '@/common/utils';
 import JobSnapshotHistory from '@/entrypoints/components/JobSnapshotHistory';
@@ -225,8 +225,11 @@ const FavoriteJobView: React.FC = () => {
             });
         }
         try {
-          void CompanyCommentApi.companyCommentSearch({
-            companyId: searchResult.items.map((item) => genIdByCompanyName(item.jobCompanyName)),
+          const companyIds = searchResult.items
+            .map((item) => getValidCompanyId(item.jobCompanyName))
+            .filter((id): id is string => id !== null);
+          if (companyIds.length) void CompanyCommentApi.companyCommentSearch({
+            companyId: companyIds,
           })
             .then((result) => {
               if (!cancelled) setCompanyCommentItems([...result.items]);
@@ -472,11 +475,7 @@ const FavoriteJobView: React.FC = () => {
                           <CompanyCommentWidget
                             companyName={item?.company?.name}
                             companyCommentList={
-                              companyCommentItems
-                                ? companyCommentItems.filter(companyComment => {
-                                  return companyComment.companyId == genIdByCompanyName(item.company.name)
-                                })
-                                : []
+                              getCommentsForCompany(companyCommentItems, item.company?.name)
                             }></CompanyCommentWidget>
                         }
                         validJobId={async (value) => {

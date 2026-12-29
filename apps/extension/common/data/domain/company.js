@@ -117,3 +117,15 @@ export const genIdByCompanyName = (companyName) => {
   let idShaContent = companyNameConvert(companyName);
   return genSha256(idShaContent) + "";
 }
+
+export const getValidCompanyId = (companyName) =>
+  typeof companyName === "string" && companyName.trim()
+    ? genIdByCompanyName(companyName)
+    : null;
+
+export const getCommentsForCompany = (comments, companyName) => {
+  const companyId = getValidCompanyId(companyName);
+  return companyId === null
+    ? []
+    : comments.filter((comment) => comment.companyId === companyId);
+};
