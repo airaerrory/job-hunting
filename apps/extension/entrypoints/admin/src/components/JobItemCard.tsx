@@ -106,6 +106,10 @@ const JobItemCard: React.FC<JobItemCardProps> = (props) => {
   const experience = formatExperience(demandYear);
   const { onLocate, validJobId, getAllTagFunction, onJobTagSave, validCompanyName, onCompanyTagSave } = props;
   const canLocate = onLocate && getJobCoordinates({ longitude, latitude }) != null;
+  const locateJob = (event: React.MouseEvent) => {
+    event.stopPropagation();
+    onLocate?.(props.data);
+  };
 
   const [isJobTagEditModalOpen, setIsJobTagEditModalOpen] = useState(false);
   const [editJobTagData, setEditJobTagData] = useState<JobTagEditData>();
@@ -312,20 +316,17 @@ const JobItemCard: React.FC<JobItemCardProps> = (props) => {
           {genJobTag(jobTagList)}
         </Flex>
         <Flex
-          onClick={canLocate ? (e) => {
-            e.stopPropagation();
-            onLocate(props.data);
-          } : undefined}
+          onClick={canLocate ? locateJob : undefined}
           className={`${styles.marginTop} ${styles.item}`}
         >
           <Text ellipsis className={styles.address}>
             <div className="i-entypo:address inline-flex" /> {address || location || '地址未注明'}
           </Text>
           {canLocate && (
-            <Text style={{ color: '#1677ff' }}>
-              <div className="i-mdi:location inline-flex" />
+            <button type="button" className={styles.locateButton} onClick={locateJob}>
+              <span className="i-mdi:location inline-flex" />
               定位
-            </Text>
+            </button>
           )}
         </Flex>
         <Flex className={`${styles.marginTop} ${styles.item}`}>
