@@ -225,7 +225,7 @@ const BasicMap: React.FC<BasicMapProps> = ({
         <Map
           ref={mapRef}
           onLoad={fitJobsOnMap}
-          onResize={fitJobsOnMap}
+          onResize={() => { if (!locateItem) fitJobsOnMap(); }}
           onClick={onClick}
           interactiveLayerIds={['clusters', 'unclustered-point']}
           initialViewState={{
