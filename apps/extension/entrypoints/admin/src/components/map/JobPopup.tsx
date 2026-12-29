@@ -1,5 +1,5 @@
 import { TAG_SOURCE_TYPE_CUSTOM } from "@/common";
-import { cleanHTMLTag, dateToStr } from "@/common/utils";
+import { cleanHTMLTag } from "@/common/utils";
 import { Popup } from "@vis.gl/react-maplibre";
 import { Flex, Tag, Typography } from "antd";
 import Link from "antd/es/typography/Link";
@@ -8,6 +8,7 @@ import { JobData } from "../../data/JobData";
 import { useJob } from "../../hooks/job";
 import CustomTag from "../CustomTag";
 import styles from "./JobPopup.module.css";
+import { getJobPopupFields } from "./jobPopupFields";
 
 import { useTag } from "../../hooks/tag";
 const { convertToTagData } = useTag();
@@ -27,9 +28,6 @@ const JobPopup: React.FC<JobPopupProps> = ({ data, onClick }) => {
     name,
     desc,
     url,
-    publishDatetime,
-    salaryMin,
-    salaryMax,
     degree,
     platform,
     address,
@@ -38,6 +36,7 @@ const JobPopup: React.FC<JobPopupProps> = ({ data, onClick }) => {
     welfareTagList,
   } = data;
   const { name: companyName, companyTagList } = data.company ?? {};
+  const { date, monthlySalary } = getJobPopupFields(data);
 
   const genJobTag = (jobTagList) => {
     if (jobTagList) {
@@ -85,14 +84,12 @@ const JobPopup: React.FC<JobPopupProps> = ({ data, onClick }) => {
             </Link>
           </Flex>
           <Flex>
-            <Text>发布时间：</Text>
-            <Text ellipsis>{dateToStr(publishDatetime,"YYYY-MM-DD")}</Text>
+            <Text>职位日期：</Text>
+            <Text ellipsis>{date}</Text>
           </Flex>
           <Flex>
-            <Text>薪资：</Text>
-            <Text ellipsis>
-              💵{Math.ceil(salaryMin)} - 💵{Math.ceil(salaryMax)}
-            </Text>
+            <Text>月薪：</Text>
+            <Text ellipsis>{monthlySalary}</Text>
           </Flex>
           <Flex>
             <Text>学历：</Text>
