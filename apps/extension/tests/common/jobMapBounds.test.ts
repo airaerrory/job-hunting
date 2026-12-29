@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { getJobCoordinates, getJobMapBounds } from '../../entrypoints/admin/src/components/jobMapBounds';
+import { getJobCoordinates, getJobMapBounds, getMapFitPadding } from '../../entrypoints/admin/src/components/jobMapBounds';
 
 test('地图边界覆盖本页所有有效职位坐标', () => {
   expect(getJobMapBounds([
@@ -42,4 +42,11 @@ test('超出经纬度范围的坐标不显示在地图或覆盖率中', () => {
     { longitude: 114.05, latitude: 22.55 },
     { longitude: 999, latitude: 22.55 },
   ])).toEqual([[114.05, 22.55], [114.05, 22.55]]);
+});
+
+test('地图面板变窄时调整自动适配留白', () => {
+  expect(getMapFitPadding(1024, 768)).toBe(64);
+  expect(getMapFitPadding(96, 160)).toBe(24);
+  expect(getMapFitPadding(160, 96)).toBe(24);
+  expect(getMapFitPadding(0, 160)).toBe(0);
 });

@@ -9,7 +9,7 @@ import Map, {
 } from '@vis.gl/react-maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useCallback, useMemo, useState } from 'react';
-import { getJobMapBounds } from './jobMapBounds';
+import { getJobMapBounds, getMapFitPadding } from './jobMapBounds';
 
 import { JobData } from '../data/JobData';
 import './BasicMap.css';
@@ -93,7 +93,13 @@ const BasicMap: React.FC<BasicMapProps> = ({
     } else if (bounds[0][0] === bounds[1][0] && bounds[0][1] === bounds[1][1]) {
       mapRef.current.flyTo({ center: bounds[0], zoom: 12 });
     } else {
-      mapRef.current.fitBounds(bounds, { padding: 64, maxZoom: 12, duration: 450 });
+      const canvas = mapRef.current.getMap().getCanvas();
+      if (!canvas.clientWidth || !canvas.clientHeight) return;
+      mapRef.current.fitBounds(bounds, {
+        padding: getMapFitPadding(canvas.clientWidth, canvas.clientHeight),
+        maxZoom: 12,
+        duration: 450,
+      });
     }
   }, [data, fitToData, longitude, latitude, zoom]);
 
@@ -219,6 +225,7 @@ const BasicMap: React.FC<BasicMapProps> = ({
         <Map
           ref={mapRef}
           onLoad={fitJobsOnMap}
+          onResize={fitJobsOnMap}
           onClick={onClick}
           interactiveLayerIds={['clusters', 'unclustered-point']}
           initialViewState={{

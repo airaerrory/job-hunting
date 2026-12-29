@@ -25,3 +25,9 @@ export function getJobMapBounds(jobs: Coordinates[]) {
     [Math.max(...points.map((point) => point[0])), Math.max(...points.map((point) => point[1]))],
   ] as [[number, number], [number, number]];
 }
+
+export function getMapFitPadding(width: number, height: number) {
+  return Number.isFinite(width) && Number.isFinite(height)
+    ? Math.max(0, Math.min(64, Math.floor(Math.min(width, height) / 4)))
+    : 0;
+}
