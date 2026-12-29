@@ -86,7 +86,7 @@ const BasicMap: React.FC<BasicMapProps> = ({
   }, [data]);
 
   const fitJobsOnMap = useCallback(() => {
-    if (!fitToData || !mapRef.current?.getMap().isStyleLoaded()) return;
+    if (!fitToData || !mapRef.current) return;
     const bounds = getJobMapBounds(data);
     if (!bounds) {
       mapRef.current.flyTo({ center: [longitude, latitude], zoom });
