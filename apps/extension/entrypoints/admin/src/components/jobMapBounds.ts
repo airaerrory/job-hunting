@@ -3,15 +3,20 @@ type Coordinates = {
   latitude: number | string | null | undefined;
 };
 
+export function getJobCoordinates(job: Coordinates): [number, number] | null {
+  if (job.longitude == null || job.latitude == null ||
+    String(job.longitude).trim() === '' || String(job.latitude).trim() === '') return null;
+  const longitude = Number(job.longitude);
+  const latitude = Number(job.latitude);
+  return Number.isFinite(longitude) && Number.isFinite(latitude)
+    ? [longitude, latitude]
+    : null;
+}
+
 export function getJobMapBounds(jobs: Coordinates[]) {
   const points = jobs.flatMap((job) => {
-    const longitude = Number(job.longitude);
-    const latitude = Number(job.latitude);
-    return job.longitude == null || job.latitude == null ||
-      String(job.longitude).trim() === '' || String(job.latitude).trim() === '' ||
-      !Number.isFinite(longitude) || !Number.isFinite(latitude)
-      ? []
-      : [[longitude, latitude]];
+    const coordinates = getJobCoordinates(job);
+    return coordinates ? [coordinates] : [];
   });
   if (!points.length) return null;
   return [

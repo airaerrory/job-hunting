@@ -28,6 +28,7 @@ import React from 'react';
 import type { DraggableData, DraggableEvent } from 'react-draggable';
 import Draggable from 'react-draggable';
 import BasicMap from '../../components/BasicMap';
+import { getJobCoordinates } from '../../components/jobMapBounds';
 import JobItemCard from '../../components/JobItemCard';
 import JobModal from '../../components/JobModal';
 import { FavoriteJobSettingData } from '../../data/FavoriteJobSettingData';
@@ -206,7 +207,7 @@ const FavoriteJobView: React.FC = () => {
         if (cancelled) return;
         const jobs = convertToJobDataList(searchResult.items);
         setInitLocateItem(jobs.find(
-          (item) => item.longitude != null && item.latitude != null
+          (item) => getJobCoordinates(item) != null
         ) ?? null);
         setLocateJobItem(null);
         setTotal(parseInt(searchResult.total));
@@ -384,7 +385,7 @@ const FavoriteJobView: React.FC = () => {
           )}
           {!loading && data.length > 0 && (
             <span className={styles.mapSummary}>
-              地图：本页 {data.filter((job) => job.longitude != null && job.latitude != null).length}/{data.length} 个职位有坐标
+              地图：本页 {data.filter((job) => getJobCoordinates(job) != null).length}/{data.length} 个职位有坐标
             </span>
           )}
         </Flex>

@@ -36,3 +36,11 @@ test('有坐标的职位仍可定位', () => {
   />);
   expect(html).toContain('定位');
 });
+
+test('无效坐标职位不展示无法使用的定位入口', () => {
+  const html = renderToStaticMarkup(<JobItemCard
+    data={{ ...job, longitude: '' as unknown as number, latitude: 22.54 }}
+    onLocate={() => {}}
+  />);
+  expect(html).not.toContain('定位');
+});
