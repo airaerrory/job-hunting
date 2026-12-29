@@ -10,6 +10,7 @@ import Map, {
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useCallback, useMemo, useState } from 'react';
 import { getJobMapBounds } from './jobMapBounds';
+import { loadMapSnapshots } from './map/mapSnapshot';
 
 import { JobData } from '../data/JobData';
 import './BasicMap.css';
@@ -64,7 +65,7 @@ const BasicMap: React.FC<BasicMapProps> = ({
     useShallow((state) => [state.config])
   );
 
-  const resetData = async () => {
+  useEffect(() => {
     setPopupInfo(null);
     const itemMap = createMap();
     data.forEach((item) => {
@@ -73,17 +74,14 @@ const BasicMap: React.FC<BasicMapProps> = ({
     setItemIdMap(itemMap);
     setGeojsonData(convertJobDataToGeojson(data));
     setClusterData([]);
-    if (jobSnapshotConfig.enable) {
-      const result = await getSnapshotItemsByJobIds(
-        data.map((item) => item.id)
-      );
-      setSnapshotItems(result);
-    }
-  };
-
-  useEffect(() => {
-    resetData();
-  }, [data]);
+    setSnapshotItems([]);
+    if (!jobSnapshotConfig.enable) return undefined;
+    return loadMapSnapshots(
+      data.map((item) => item.id),
+      getSnapshotItemsByJobIds,
+      setSnapshotItems,
+    );
+  }, [data, jobSnapshotConfig.enable]);
 
   const fitJobsOnMap = useCallback(() => {
     if (!fitToData || !mapRef.current?.getMap().isStyleLoaded()) return;
