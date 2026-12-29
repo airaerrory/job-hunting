@@ -211,30 +211,28 @@ const FavoriteJobView: React.FC = () => {
         setLocateJobItem(null);
         setTotal(parseInt(searchResult.total));
         setData(jobs);
-        if (!jobs.length) {
-          setSnapshotItems([]);
-          setCompanyCommentItems([]);
-          return;
-        }
+        setSnapshotItems([]);
+        setCompanyCommentItems([]);
+        if (!jobs.length) return;
+
         if (jobSnapshotConfig.enable) {
-          try {
-            const result = await getSnapshotItemsByJobIds(
-              searchResult.items.map((item) => item.jobId)
-            );
-            if (cancelled) return;
-            setSnapshotItems(result);
-          } catch {
-            if (!cancelled) setSnapshotItems([]);
-          }
+          void getSnapshotItemsByJobIds(searchResult.items.map((item) => item.jobId))
+            .then((items) => {
+              if (!cancelled) setSnapshotItems(items);
+            })
+            .catch(() => {
+              if (!cancelled) setSnapshotItems([]);
+            });
         }
-        try {
-          const companyCommentResult = await CompanyCommentApi.companyCommentSearch({
-            companyId: searchResult.items.map(item => genIdByCompanyName(item.jobCompanyName))
+        void CompanyCommentApi.companyCommentSearch({
+          companyId: searchResult.items.map((item) => genIdByCompanyName(item.jobCompanyName)),
+        })
+          .then((result) => {
+            if (!cancelled) setCompanyCommentItems([...result.items]);
+          })
+          .catch(() => {
+            if (!cancelled) setCompanyCommentItems([]);
           });
-          if (!cancelled) setCompanyCommentItems([...companyCommentResult.items]);
-        } catch {
-          if (!cancelled) setCompanyCommentItems([]);
-        }
       } catch {
         if (cancelled) return;
         setSearchError(true);
