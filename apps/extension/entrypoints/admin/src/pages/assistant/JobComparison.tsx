@@ -4,7 +4,7 @@ import { formatSalary } from '../../components/salary';
 import { formatExperience } from '../../components/experience';
 import { useJob } from '../../hooks/job';
 import dayjs from 'dayjs';
-import { getJobDateKind } from '../../components/jobDate';
+import { getJobDateKind, getUnknownJobDateLabel } from '../../components/jobDate';
 
 export const comparisonLimit = 4;
 const { platformFormat } = useJob();
@@ -14,7 +14,7 @@ export const comparisonFields = {
   招聘平台: (job: JobData) => job.platform && platformFormat(job.platform),
   职位日期: (job: JobData) => job.publishDatetime && dayjs(job.publishDatetime).isValid()
     ? `${getJobDateKind(job.platform)}：${dayjs(job.publishDatetime).format('YYYY-MM-DD')}`
-    : null,
+    : getUnknownJobDateLabel(job.platform),
   月薪: (job: JobData) => formatSalary(job).monthly,
   预估年薪: (job: JobData) => formatSalary(job).annual,
   工作地点: (job: JobData) => job.address || job.location,
