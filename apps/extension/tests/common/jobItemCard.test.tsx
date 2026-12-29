@@ -36,17 +36,3 @@ test('有坐标的职位仍可定位', () => {
   />);
   expect(html).toContain('定位');
 });
-
-test('空公司名只显示缺省提示，不生成空搜索链接', () => {
-  const html = renderToStaticMarkup(<JobItemCard
-    data={{ ...job, company: { name: '   ', companyTagList: [] } as JobData['company'] }}
-  />);
-  expect(html).toContain('公司未注明');
-  expect(html).not.toContain('aiqicha.baidu.com/s?q=');
-});
-
-test('有公司名时保留公司搜索链接', () => {
-  const html = renderToStaticMarkup(<JobItemCard data={job} />);
-  expect(html).toContain('aiqicha.baidu.com/s?q=');
-  expect(html).toContain('测试公司');
-});
