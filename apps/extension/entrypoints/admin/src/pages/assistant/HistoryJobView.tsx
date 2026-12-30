@@ -26,7 +26,7 @@ import './FavoriteJobView.css';
 import styles from './FavoriteJobView.module.css';
 const { queryAnalysisConfig } = useAnalysis();
 
-const { convertToJobDataList, convertToJobData } = useJob();
+const { convertToJobDataList } = useJob();
 
 const HistoryJobView: React.FC = () => {
   const [data, setData] = useState([]);
@@ -41,7 +41,6 @@ const HistoryJobView: React.FC = () => {
   const [searchError, setSearchError] = useState(false);
 
   const [locateJobItem, setLocateJobItem] = useState(null);
-  const [initLocateItem, setInitLocateItem] = useState(null);
 
   const [analysisConfig, setAnalysisConfig] = useState<AnalysisConfigDTO>(null);
   const [snapshotItems, setSnapshotItems] = useState<JobSnapshot>([]);
@@ -92,14 +91,6 @@ const HistoryJobView: React.FC = () => {
       try {
         const searchResult = await JobApi.searchJob(getSearchParam());
         if (cancelled) return;
-        const filter = data.filter(
-          (item) => item.longitude == null || item.latitude == null
-        );
-        if (filter != null && filter.length > 0) {
-          setInitLocateItem(convertToJobData(filter[0]));
-        } else {
-          setInitLocateItem(null);
-        }
         setTotal(parseInt(searchResult.total));
         setData(convertToJobDataList(searchResult.items));
         if (!searchResult.items.length) return;
@@ -136,7 +127,6 @@ const HistoryJobView: React.FC = () => {
         setTotal(0);
         setSnapshotItems([]);
         setCompanyCommentItems([]);
-        setInitLocateItem(null);
         setLocateJobItem(null);
       } finally {
         if (!cancelled) setLoading(false);
@@ -311,7 +301,7 @@ const HistoryJobView: React.FC = () => {
                 zoom={3}
                 data={data}
                 locateItem={locateJobItem}
-                initLocateItem={initLocateItem}
+                fitToData
               ></BasicMap>
             </Splitter.Panel>
           </Splitter>
