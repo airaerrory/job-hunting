@@ -323,6 +323,8 @@ const HistoryJobView: React.FC = () => {
             <Pagination
               className={styles.pagging}
               total={total}
+              current={page}
+              pageSize={pageSize}
               showSizeChanger
               showTotal={(total) => `共 ${total} 条记录`}
               onChange={(page, pageSize) => {
@@ -330,7 +332,6 @@ const HistoryJobView: React.FC = () => {
                 setPageSize(pageSize);
               }}
               pageSizeOptions={[20, 50, 100, 200]}
-              defaultPageSize={20}
             />
           ) : null}
         </Flex>
