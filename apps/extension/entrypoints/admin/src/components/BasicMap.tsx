@@ -124,6 +124,7 @@ const BasicMap: React.FC<BasicMapProps> = ({
   }, [locateItem]);
 
   const locate = (locateItem: JobData) => {
+    if (locateItem) setClusterData([]);
     setPopupInfo(locateItem);
     if (
       locateItem &&
