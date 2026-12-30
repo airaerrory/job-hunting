@@ -9,7 +9,7 @@ import Map, {
 } from '@vis.gl/react-maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useCallback, useMemo, useState } from 'react';
-import { getJobMapBounds, getMapFitPadding } from './jobMapBounds';
+import { getJobMapBounds, getMapFitPadding, getMapLocateOffset } from './jobMapBounds';
 
 import { JobData } from '../data/JobData';
 import './BasicMap.css';
@@ -131,9 +131,12 @@ const BasicMap: React.FC<BasicMapProps> = ({
       locateItem.longitude != null &&
       locateItem.latitude != null
     ) {
-      mapRef.current.flyTo({
+      const map = mapRef.current;
+      if (!map) return;
+      map.flyTo({
         center: [locateItem.longitude, locateItem.latitude],
         zoom: 13,
+        offset: [0, getMapLocateOffset(map.getMap().getCanvas().clientHeight)],
       });
     }
   };

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { getJobCoordinates, getJobMapBounds, getMapFitPadding } from '../../entrypoints/admin/src/components/jobMapBounds';
+import { getJobCoordinates, getJobMapBounds, getMapFitPadding, getMapLocateOffset } from '../../entrypoints/admin/src/components/jobMapBounds';
 
 test('地图边界覆盖本页所有有效职位坐标', () => {
   expect(getJobMapBounds([
@@ -49,4 +49,10 @@ test('地图面板变窄时调整自动适配留白', () => {
   expect(getMapFitPadding(96, 160)).toBe(24);
   expect(getMapFitPadding(160, 96)).toBe(24);
   expect(getMapFitPadding(0, 160)).toBe(0);
+});
+
+test('定位时职位下移，为顶部弹窗保留空间', () => {
+  expect(getMapLocateOffset(412)).toBeCloseTo(144.2);
+  expect(getMapLocateOffset(800)).toBe(180);
+  expect(getMapLocateOffset(0)).toBe(0);
 });
