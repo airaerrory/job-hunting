@@ -235,7 +235,6 @@ const HistoryJobView: React.FC = () => {
               >
                 <Spin
                   spinning={loading}
-                  delay={100}
                   prefixCls="FavoriteJobView"
                 >
                   {data && data.length > 0 ? (
@@ -318,7 +317,9 @@ const HistoryJobView: React.FC = () => {
           </Splitter>
         </Flex>
         <Flex>
-          <Spin spinning={loading} delay={100}>
+          {loading ? (
+            <span role="status">正在加载浏览历史…</span>
+          ) : !searchError ? (
             <Pagination
               className={styles.pagging}
               total={total}
@@ -331,7 +332,7 @@ const HistoryJobView: React.FC = () => {
               pageSizeOptions={[20, 50, 100, 200]}
               defaultPageSize={20}
             />
-          </Spin>
+          ) : null}
         </Flex>
       </Flex>
       <JobModal data={jobModalData} refresh={refresh}></JobModal>
