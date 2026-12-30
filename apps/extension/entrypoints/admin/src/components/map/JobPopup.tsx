@@ -68,8 +68,8 @@ const JobPopup: React.FC<JobPopupProps> = ({ data, mapHeight = 400, onClick }) =
   return (
     <>
       <Popup
-        style={{ width: 'min(400px, calc(100% - 96px))' }}
-        maxWidth="min(400px, calc(100% - 96px))"
+        style={{ width: 'clamp(220px, calc(100% - 96px), 400px)' }}
+        maxWidth="clamp(220px, calc(100% - 96px), 400px)"
         anchor="bottom"
         longitude={Number(longitude)}
         latitude={Number(latitude)}
