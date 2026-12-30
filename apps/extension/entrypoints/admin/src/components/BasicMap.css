@@ -11,6 +11,7 @@
 
 .selectClusterWrapper {
   position: absolute;
+  z-index: 3;
   right: 10px;
   top: 10px;
   bottom: 10px;
