@@ -68,8 +68,8 @@ const JobPopup: React.FC<JobPopupProps> = ({ data, mapHeight = 400, onClick }) =
   return (
     <>
       <Popup
-        style={{ width: 'clamp(220px, calc(100% - 96px), 400px)' }}
-        maxWidth="clamp(220px, calc(100% - 96px), 400px)"
+        style={{ width: 'min(400px, calc(75% - 8px))' }}
+        maxWidth="min(400px, calc(75% - 8px))"
         anchor="bottom"
         longitude={Number(longitude)}
         latitude={Number(latitude)}
@@ -77,9 +77,9 @@ const JobPopup: React.FC<JobPopupProps> = ({ data, mapHeight = 400, onClick }) =
       >
         <Flex vertical title={cleanHTMLTag(desc)}
           style={{ maxHeight: Math.max(60, Math.min(260, mapHeight - 80)), overflowY: 'auto' }}>
-          <Flex>
+          <Flex wrap>
             <Text>职位名：</Text>
-            <Link style={{ flex: 1 }} ellipsis target="_blank" href={url}>
+            <Link style={{ flex: '1 1 120px', minWidth: 0 }} ellipsis target="_blank" href={url}>
               {name}
             </Link>
           </Flex>
