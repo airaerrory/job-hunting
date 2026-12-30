@@ -341,14 +341,20 @@ const BasicMap: React.FC<BasicMapProps> = ({
             ></JobPopup>
           )}
         </Map>
-        <div className="selectClusterWrapper">
-          <div className="selectCluster">
-            {clusterData &&
-              clusterData.map((item, index) => {
+        {clusterData.length > 0 && (
+          <aside className="selectClusterWrapper" aria-label="聚合职位列表">
+            <div className="selectClusterHeader">
+              <strong>附近职位 · {clusterData.length}</strong>
+              <button type="button" onClick={() => setClusterData([])} aria-label="关闭聚合职位列表">
+                ×
+              </button>
+            </div>
+            <div className="selectCluster">
+              {clusterData.map((item) => {
                 return (
                   <JobItemCard
                     className="item"
-                    key={index}
+                    key={item.id}
                     data={item}
                     onCardClick={onCardClickHandle}
                     onLocate={locate}
@@ -380,8 +386,9 @@ const BasicMap: React.FC<BasicMapProps> = ({
                   ></JobItemCard>
                 );
               })}
-          </div>
-        </div>
+            </div>
+          </aside>
+        )}
         <JobModal data={jobModalData} refresh={refresh}></JobModal>
       </div>
     </>
