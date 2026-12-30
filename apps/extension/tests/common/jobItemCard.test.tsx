@@ -19,6 +19,7 @@ test('没有标签保存回调的地图职位卡片不展示不可用的编辑�
   expect(html).not.toContain('编辑职位标签');
   expect(html).not.toContain('>编辑<');
   expect(html).not.toContain('定位');
+  expect(html).not.toContain('<button');
 });
 
 test('提供标签编辑回调时保留编辑入口', () => {
@@ -35,6 +36,7 @@ test('有坐标的职位仍可定位', () => {
     onLocate={() => {}}
   />);
   expect(html).toContain('定位');
+  expect(html).toMatch(/<button[^>]*type="button"[^>]*>.*定位<\/button>/);
 });
 
 test('无效坐标职位不展示无法使用的定位入口', () => {

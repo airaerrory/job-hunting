@@ -266,7 +266,7 @@ const FavoriteJobView: React.FC = () => {
   };
 
   const onJobItemLocateHandle = (data: JobData) => {
-    setLocateJobItem(data);
+    setLocateJobItem({ ...data });
   };
 
   const onFavoriteJobSettingClickHandle = () => {

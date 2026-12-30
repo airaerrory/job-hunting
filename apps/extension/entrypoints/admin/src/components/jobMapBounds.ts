@@ -31,3 +31,9 @@ export function getMapFitPadding(width: number, height: number) {
     ? Math.max(0, Math.min(64, Math.floor(Math.min(width, height) / 4)))
     : 0;
 }
+
+export function getMapLocateOffset(height: number) {
+  return Number.isFinite(height) && height > 0
+    ? Math.min(height * 0.35, 180)
+    : 0;
+}

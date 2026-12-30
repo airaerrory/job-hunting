@@ -46,6 +46,20 @@
   margin-top: 5px;
 }
 
+.locateButton {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #1677ff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.locateButton:focus-visible {
+  outline: 2px solid #1677ff;
+  outline-offset: 2px;
+}
+
 .address {
   width: 260px;
   font-size: 13px;

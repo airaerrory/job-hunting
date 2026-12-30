@@ -11,22 +11,47 @@
 
 .selectClusterWrapper {
   position: absolute;
-  right: 0;
-  top: 0;
-  height: 100%;
+  z-index: 3;
+  right: 10px;
+  top: 10px;
+  bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  width: min(390px, calc(100% - 20px));
+  background: #fff;
+  box-shadow: 0 4px 16px #132c4b26;
+  border-radius: 8px;
   overflow: hidden;
-  padding: 10px;
+}
+
+.selectClusterHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.selectClusterHeader button {
+  border: 0;
+  background: transparent;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.selectClusterHeader button:focus-visible {
+  outline: 2px solid #1677ff;
 }
 
 .selectCluster {
+  min-height: 0;
   overflow: auto;
-  height: 100%;
   scrollbar-width: thin;
-  background-color: rgba(0, 0, 0, 0.1);
 }
 
-.item {
-  width: 360px;
+.selectCluster .item {
+  min-width: 0;
+  width: calc(100% - 10px);
   margin-right: 10px;
   margin-top: 13px;
 }
