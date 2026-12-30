@@ -19,9 +19,10 @@ const { platformFormat } = useJob();
 
 export type JobPopupProps = {
   data: JobData;
+  mapHeight?: number;
   onClick?: (data) => void;
 };
-const JobPopup: React.FC<JobPopupProps> = ({ data, onClick }) => {
+const JobPopup: React.FC<JobPopupProps> = ({ data, mapHeight = 400, onClick }) => {
   const {
     longitude,
     latitude,
@@ -67,14 +68,15 @@ const JobPopup: React.FC<JobPopupProps> = ({ data, onClick }) => {
   return (
     <>
       <Popup
-        style={{ width: "400px" }}
-        maxWidth="400px"
+        style={{ width: 'min(400px, calc(100% - 96px))' }}
+        maxWidth="min(400px, calc(100% - 96px))"
         anchor="bottom"
         longitude={Number(longitude)}
         latitude={Number(latitude)}
         onClose={() => onClick(data)}
       >
-        <Flex vertical title={cleanHTMLTag(desc)}>
+        <Flex vertical title={cleanHTMLTag(desc)}
+          style={{ maxHeight: Math.max(60, Math.min(260, mapHeight - 80)), overflowY: 'auto' }}>
           <Flex>
             <Text>职位名：</Text>
             <Link style={{ flex: 1 }} ellipsis target="_blank" href={url}>
