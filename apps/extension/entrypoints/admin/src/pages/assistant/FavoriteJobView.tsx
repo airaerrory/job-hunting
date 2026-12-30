@@ -94,7 +94,7 @@ const FavoriteJobView: React.FC = () => {
   const [page, setPage] = useState(1);
   const [region, setRegion] = useState('');
   const [pageSize, setPageSize] = useState(20);
-  const [loading, setLoading] = React.useState<boolean>(false);
+  const [loading, setLoading] = React.useState<boolean>(true);
   const [searchError, setSearchError] = useState(false);
   const [whitelist, setWhitelist] = useState([]);
 
@@ -489,9 +489,9 @@ const FavoriteJobView: React.FC = () => {
                         onCompanyTagSave={onCompanyTagSave}
                       ></JobItemCard>
                     ))
-                  ) : (
-                    <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={searchError ? '查询失败，请重试' : region ? '该地区暂无符合偏好的职位' : '暂无符合偏好的职位'} />
-                  )}
+                  ) : !loading && !searchError ? (
+                    <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={region ? '该地区暂无符合偏好的职位' : '暂无符合偏好的职位'} />
+                  ) : null}
                 </Spin>
               </Flex>
             </Splitter.Panel>

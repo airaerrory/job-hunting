@@ -37,7 +37,7 @@ const HistoryJobView: React.FC = () => {
 
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
-  const [loading, setLoading] = React.useState<boolean>(false);
+  const [loading, setLoading] = React.useState<boolean>(true);
   const [searchError, setSearchError] = useState(false);
 
   const [locateJobItem, setLocateJobItem] = useState(null);
@@ -299,9 +299,9 @@ const HistoryJobView: React.FC = () => {
                         onCompanyTagSave={onCompanyTagSave}
                       ></JobItemCard>
                     ))
-                  ) : (
+                  ) : !loading && !searchError ? (
                     <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
-                  )}
+                  ) : null}
                 </Spin>
               </Flex>
             </Splitter.Panel>
