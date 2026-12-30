@@ -131,10 +131,11 @@ const BasicMap: React.FC<BasicMapProps> = ({
     ) {
       const map = mapRef.current;
       if (!map) return;
-      map.flyTo({
+      map.easeTo({
         center: [locateItem.longitude, locateItem.latitude],
         zoom: 13,
         offset: [0, getMapLocateOffset(map.getMap().getCanvas().clientHeight)],
+        duration: 450,
       });
     }
   };
