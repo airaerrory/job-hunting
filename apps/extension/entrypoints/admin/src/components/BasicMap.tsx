@@ -326,6 +326,7 @@ const BasicMap: React.FC<BasicMapProps> = ({
           {popupInfo && (
             <JobPopup
               data={popupInfo}
+              mapHeight={mapRef.current?.getMap().getCanvas().clientHeight}
               onClick={(data) => {
                 setPopupInfo(null);
               }}

@@ -1,5 +1,5 @@
 import { TAG_SOURCE_TYPE_CUSTOM } from "@/common";
-import { cleanHTMLTag, dateToStr } from "@/common/utils";
+import { cleanHTMLTag } from "@/common/utils";
 import { Popup } from "@vis.gl/react-maplibre";
 import { Flex, Tag, Typography } from "antd";
 import Link from "antd/es/typography/Link";
@@ -8,6 +8,7 @@ import { JobData } from "../../data/JobData";
 import { useJob } from "../../hooks/job";
 import CustomTag from "../CustomTag";
 import styles from "./JobPopup.module.css";
+import { getJobPopupFields } from "./jobPopupFields";
 
 import { useTag } from "../../hooks/tag";
 const { convertToTagData } = useTag();
@@ -18,26 +19,23 @@ const { platformFormat } = useJob();
 
 export type JobPopupProps = {
   data: JobData;
+  mapHeight?: number;
   onClick?: (data) => void;
 };
-const JobPopup: React.FC<JobPopupProps> = ({ data, onClick }) => {
+const JobPopup: React.FC<JobPopupProps> = ({ data, mapHeight = 400, onClick }) => {
   const {
     longitude,
     latitude,
     name,
     desc,
     url,
-    publishDatetime,
-    salaryMin,
-    salaryMax,
-    degree,
     platform,
-    address,
     jobTagList,
     skillTagList,
     welfareTagList,
   } = data;
-  const { name: companyName, companyTagList } = data.company ?? {};
+  const { companyTagList } = data.company ?? {};
+  const { date, monthlySalary, annualSalary, experience, degree, address, company } = getJobPopupFields(data);
 
   const genJobTag = (jobTagList) => {
     if (jobTagList) {
@@ -70,29 +68,36 @@ const JobPopup: React.FC<JobPopupProps> = ({ data, onClick }) => {
   return (
     <>
       <Popup
-        style={{ width: "400px" }}
-        maxWidth="400px"
+        style={{ width: 'min(400px, calc(75% - 8px))' }}
+        maxWidth="min(400px, calc(75% - 8px))"
         anchor="bottom"
         longitude={Number(longitude)}
         latitude={Number(latitude)}
         onClose={() => onClick(data)}
       >
-        <Flex vertical title={cleanHTMLTag(desc)}>
-          <Flex>
+        <Flex vertical title={cleanHTMLTag(desc)}
+          style={{ maxHeight: Math.max(60, Math.min(260, mapHeight - 80)), overflowY: 'auto' }}>
+          <Flex wrap>
             <Text>职位名：</Text>
-            <Link style={{ flex: 1 }} ellipsis target="_blank" href={url}>
+            <Link style={{ flex: '1 1 120px', minWidth: 0 }} ellipsis target="_blank" href={url}>
               {name}
             </Link>
           </Flex>
           <Flex>
-            <Text>发布时间：</Text>
-            <Text ellipsis>{dateToStr(publishDatetime,"YYYY-MM-DD")}</Text>
+            <Text>职位日期：</Text>
+            <Text ellipsis>{date}</Text>
           </Flex>
           <Flex>
-            <Text>薪资：</Text>
-            <Text ellipsis>
-              💵{Math.ceil(salaryMin)} - 💵{Math.ceil(salaryMax)}
-            </Text>
+            <Text>月薪：</Text>
+            <Text ellipsis>{monthlySalary}</Text>
+          </Flex>
+          <Flex>
+            <Text>预估年薪：</Text>
+            <Text ellipsis>{annualSalary}</Text>
+          </Flex>
+          <Flex>
+            <Text>经验要求：</Text>
+            <Text ellipsis>{experience ?? '未注明'}</Text>
           </Flex>
           <Flex>
             <Text>学历：</Text>
@@ -108,7 +113,7 @@ const JobPopup: React.FC<JobPopupProps> = ({ data, onClick }) => {
           </Flex>
           <Flex>
             <Text>公司名：</Text>
-            <Text ellipsis>{companyName}</Text>
+            <Text ellipsis>{company}</Text>
           </Flex>
           <Flex style={{ marginTop: "5px" }} wrap={true} gap={2}>
             {skillTagList != null && skillTagList.length > 0 ? (
