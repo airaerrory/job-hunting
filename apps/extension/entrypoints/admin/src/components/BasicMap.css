@@ -9,6 +9,10 @@
   position: relative;
 }
 
+.main .maplibregl-popup {
+  z-index: 3;
+}
+
 .selectClusterWrapper {
   position: absolute;
   z-index: 3;
