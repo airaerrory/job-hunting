@@ -13,19 +13,21 @@ import dayjs from "dayjs";
 import { Feature, FeatureCollection } from "geojson";
 import { logo } from "../assets";
 import { JobData } from "../data/JobData";
+import { getJobCoordinates } from "../components/jobMapBounds";
 
 export function useJob() {
 
     const convertJobDataToGeojson = (items: JobData[]): FeatureCollection => {
         const features: Feature[] = [];
         items.forEach(item => {
-            if (item.longitude != null && item.latitude != null) {
+            const coordinates = getJobCoordinates(item);
+            if (coordinates) {
                 features.push({
                     id: item.id,
                     type: "Feature",
                     geometry: {
                         type: "Point",
-                        coordinates: [item.longitude, item.latitude],
+                        coordinates,
                     },
                     properties: item,
                 });

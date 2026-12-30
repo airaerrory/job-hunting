@@ -9,7 +9,7 @@ import Map, {
 } from '@vis.gl/react-maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useCallback, useMemo, useState } from 'react';
-import { getJobMapBounds } from './jobMapBounds';
+import { getJobMapBounds, getMapFitPadding, getMapLocateOffset } from './jobMapBounds';
 
 import { JobData } from '../data/JobData';
 import './BasicMap.css';
@@ -86,14 +86,20 @@ const BasicMap: React.FC<BasicMapProps> = ({
   }, [data]);
 
   const fitJobsOnMap = useCallback(() => {
-    if (!fitToData || !mapRef.current?.getMap().isStyleLoaded()) return;
+    if (!fitToData || !mapRef.current) return;
     const bounds = getJobMapBounds(data);
     if (!bounds) {
       mapRef.current.flyTo({ center: [longitude, latitude], zoom });
     } else if (bounds[0][0] === bounds[1][0] && bounds[0][1] === bounds[1][1]) {
       mapRef.current.flyTo({ center: bounds[0], zoom: 12 });
     } else {
-      mapRef.current.fitBounds(bounds, { padding: 64, maxZoom: 12, duration: 450 });
+      const canvas = mapRef.current.getMap().getCanvas();
+      if (!canvas.clientWidth || !canvas.clientHeight) return;
+      mapRef.current.fitBounds(bounds, {
+        padding: getMapFitPadding(canvas.clientWidth, canvas.clientHeight),
+        maxZoom: 12,
+        duration: 450,
+      });
     }
   }, [data, fitToData, longitude, latitude, zoom]);
 
@@ -118,15 +124,20 @@ const BasicMap: React.FC<BasicMapProps> = ({
   }, [locateItem]);
 
   const locate = (locateItem: JobData) => {
+    if (locateItem) setClusterData([]);
     setPopupInfo(locateItem);
     if (
       locateItem &&
       locateItem.longitude != null &&
       locateItem.latitude != null
     ) {
-      mapRef.current.flyTo({
+      const map = mapRef.current;
+      if (!map) return;
+      map.easeTo({
         center: [locateItem.longitude, locateItem.latitude],
         zoom: 13,
+        offset: [0, getMapLocateOffset(map.getMap().getCanvas().clientHeight)],
+        duration: 450,
       });
     }
   };
@@ -219,6 +230,9 @@ const BasicMap: React.FC<BasicMapProps> = ({
         <Map
           ref={mapRef}
           onLoad={fitJobsOnMap}
+          onResize={() => {
+            if (!popupInfo) fitJobsOnMap();
+          }}
           onClick={onClick}
           interactiveLayerIds={['clusters', 'unclustered-point']}
           initialViewState={{
@@ -332,14 +346,20 @@ const BasicMap: React.FC<BasicMapProps> = ({
             ></JobPopup>
           )}
         </Map>
-        <div className="selectClusterWrapper">
-          <div className="selectCluster">
-            {clusterData &&
-              clusterData.map((item, index) => {
+        {clusterData.length > 0 && (
+          <aside className="selectClusterWrapper" aria-label="聚合职位列表">
+            <div className="selectClusterHeader">
+              <strong>附近职位 · {clusterData.length}</strong>
+              <button type="button" onClick={() => setClusterData([])} aria-label="关闭聚合职位列表">
+                ×
+              </button>
+            </div>
+            <div className="selectCluster">
+              {clusterData.map((item) => {
                 return (
                   <JobItemCard
                     className="item"
-                    key={index}
+                    key={item.id}
                     data={item}
                     onCardClick={onCardClickHandle}
                     onLocate={locate}
@@ -371,8 +391,9 @@ const BasicMap: React.FC<BasicMapProps> = ({
                   ></JobItemCard>
                 );
               })}
-          </div>
-        </div>
+            </div>
+          </aside>
+        )}
         <JobModal data={jobModalData} refresh={refresh}></JobModal>
       </div>
     </>
